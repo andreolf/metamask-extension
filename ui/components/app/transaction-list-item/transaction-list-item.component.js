@@ -379,7 +379,7 @@ function TransactionListItemInner({
         }
       >
         {Boolean(showCancelButton || speedUpButton) && (
-          <Box paddingTop={2} className="flex gap-2">
+          <Box paddingTop={2} display={Display.Flex} gap={4}>
             {showCancelButton && (
               <CancelButton
                 data-testid="cancel-button"

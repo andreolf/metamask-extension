@@ -10,14 +10,17 @@ import { Box } from '../box';
 import { ButtonLink, ButtonLinkSize } from '../button-link';
 import { Icon, IconName } from '../icon';
 import { ButtonPrimary } from '../button-primary';
+import README from './README.mdx';
 
 export default {
   title: 'Components/ComponentLibrary/BannerTip',
-  component: BannerTip,  parameters: {
+  component: BannerTip,
+  parameters: {
     docs: {
       page: README,
     },
-    backgrounds: { default: 'alternative' },},
+    backgrounds: { default: 'alternative' },
+  },
   argTypes: {
     logoType: {
       options: Object.values(BannerTipLogoType),
