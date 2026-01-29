@@ -13,8 +13,7 @@ import { ButtonPrimary } from '../button-primary';
 
 export default {
   title: 'Components/ComponentLibrary/BannerTip',
-  component: BannerTip,
-  parameters: {
+  component: BannerTip,  parameters: {
     docs: {
       page: README,
     },

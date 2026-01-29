@@ -6,8 +6,7 @@ import { ButtonPrimarySize } from './button-primary.types';
 
 export default {
   title: 'Components/ComponentLibrary/ButtonPrimary (deprecated)',
-  component: ButtonPrimary,
-  parameters: {
+  component: ButtonPrimary,  parameters: {
     docs: {
       page: README,
       description: {

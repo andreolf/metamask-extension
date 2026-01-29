@@ -7,8 +7,7 @@ import { ButtonSize, ButtonVariant } from './button.types';
 
 export default {
   title: 'Components/ComponentLibrary/Button (deprecated)',
-  component: Button,
-  parameters: {
+  component: Button,  parameters: {
     docs: {
       page: README,
       description: {

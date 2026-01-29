@@ -25,8 +25,7 @@ const marginSizeControlOptions = [
 export default {
   title: 'Components/ComponentLibrary/ButtonSecondary (deprecated)',
 
-  component: ButtonSecondary,
-  parameters: {
+  component: ButtonSecondary,  parameters: {
     docs: {
       page: README,
       description: {

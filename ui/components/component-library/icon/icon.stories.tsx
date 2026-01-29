@@ -30,8 +30,7 @@ import { ButtonLink, ButtonLinkSize } from '../button-link';
 
 export default {
   title: 'Components/ComponentLibrary/Icon (deprecated)',
-  component: Icon,
-  parameters: {
+  component: Icon,  parameters: {
     docs: {
       page: README,
       description: {

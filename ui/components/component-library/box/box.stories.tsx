@@ -31,8 +31,7 @@ const marginSizeControlOptions = [...sizeControlOptions, 'auto'];
 
 export default {
   title: 'Components/ComponentLibrary/Box (deprecated)',
-  component: Box,
-  parameters: {
+  component: Box,  parameters: {
     docs: {
       page: README,
       description: {

@@ -10,8 +10,7 @@ import { TagUrl } from './tag-url';
 
 export default {
   title: 'Components/ComponentLibrary/TagUrl',
-  component: TagUrl,
-  argTypes: {
+  component: TagUrl,  argTypes: {
     label: {
       control: 'text',
     },

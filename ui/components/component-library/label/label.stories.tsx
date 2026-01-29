@@ -16,8 +16,7 @@ import { TextField } from '../text-field';
 export default {
   title: 'Components/ComponentLibrary/Label',
 
-  component: Label,
-  argTypes: {
+  component: Label,  argTypes: {
     htmlFor: {
       control: 'text',
     },

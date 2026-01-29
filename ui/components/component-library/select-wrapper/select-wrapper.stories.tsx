@@ -11,8 +11,7 @@ import { useSelectContext } from './select-wrapper.context';
 
 export default {
   title: 'Components/ComponentLibrary/SelectWrapper',
-  component: SelectWrapper,
-  parameters: {
+  component: SelectWrapper,  parameters: {
     docs: {
       page: README,
     },

@@ -34,8 +34,7 @@ const marginSizeControlOptions = [
 
 export default {
   title: 'Components/ComponentLibrary/Input',
-  component: Input,
-  argTypes: {
+  component: Input,  argTypes: {
     autoComplete: {
       control: 'boolean',
     },

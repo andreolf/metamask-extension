@@ -25,8 +25,7 @@ import { TextDirection } from './text.types';
 
 export default {
   title: 'Components/ComponentLibrary/Text (deprecated)',
-  component: Text,
-  parameters: {
+  component: Text,  parameters: {
     docs: {
       page: README,
       description: {

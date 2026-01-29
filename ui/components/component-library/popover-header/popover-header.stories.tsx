@@ -18,8 +18,7 @@ import { Button, ButtonSize } from '../button';
 
 export default {
   title: 'Components/ComponentLibrary/PopoverHeader',
-  component: PopoverHeader,
-  argTypes: {
+  component: PopoverHeader,  argTypes: {
     children: { control: 'text' },
     className: { control: 'text' },
     onBack: { action: 'onBack' },

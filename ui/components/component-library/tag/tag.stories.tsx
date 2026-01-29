@@ -7,8 +7,7 @@ import { Tag } from './tag';
 
 export default {
   title: 'Components/ComponentLibrary/Tag',
-  component: Tag,
-  argTypes: {
+  component: Tag,  argTypes: {
     label: {
       control: 'text',
     },

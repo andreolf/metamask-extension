@@ -18,8 +18,7 @@ import { TextFieldSearch } from '../text-field-search';
 
 export default {
   title: 'Components/ComponentLibrary/Modal',
-  component: Modal,
-  argTypes: {
+  component: Modal,  argTypes: {
     isOpen: {
       control: 'boolean',
     },

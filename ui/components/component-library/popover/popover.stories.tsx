@@ -20,8 +20,7 @@ import { Icon, IconName, IconSize } from '../icon';
 
 export default {
   title: 'Components/ComponentLibrary/Popover',
-  component: Popover,
-  argTypes: {
+  component: Popover,  argTypes: {
     children: {
       control: 'text',
     },

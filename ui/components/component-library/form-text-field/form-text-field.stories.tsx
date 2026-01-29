@@ -25,8 +25,7 @@ import { TextFieldType } from '../text-field';
 
 export default {
   title: 'Components/ComponentLibrary/FormTextField',
-  component: FormTextField,
-  args: {
+  component: FormTextField,  args: {
     placeholder: 'Form text field',
     label: 'Label',
     id: 'form-text-field',

@@ -16,8 +16,7 @@ import { ButtonPrimary } from '../button-primary';
 
 export default {
   title: 'Components/ComponentLibrary/BannerAlert',
-  component: BannerAlert,
-  argTypes: {
+  component: BannerAlert,  argTypes: {
     severity: {
       control: 'select',
       options: Object.values(BannerAlertSeverity),

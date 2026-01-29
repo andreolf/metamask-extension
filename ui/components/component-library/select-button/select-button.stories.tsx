@@ -21,8 +21,7 @@ import { SelectOption } from '../select-option';
 
 export default {
   title: 'Components/ComponentLibrary/SelectButton',
-  component: SelectButton,
-  argTypes: {},
+  component: SelectButton,  argTypes: {},
   args: {
     startAccessory: <AvatarBase size={AvatarBaseSize.Sm} />,
     label: 'Label',

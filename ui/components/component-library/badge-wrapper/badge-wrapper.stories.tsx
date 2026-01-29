@@ -14,8 +14,7 @@ import { AvatarAccount } from '@metamask/design-system-react';
 
 export default {
   title: 'Components/ComponentLibrary/BadgeWrapper (deprecated)',
-  component: BadgeWrapper,
-  parameters: {
+  component: BadgeWrapper,  parameters: {
     docs: {
       page: README,
       description: {

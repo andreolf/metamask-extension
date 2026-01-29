@@ -18,8 +18,7 @@ import { Button, ButtonVariant } from '../button';
 
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/ComponentLibrary/Skeleton',
-  component: Skeleton,
-  argTypes: {
+  component: Skeleton,  argTypes: {
     className: {
       control: 'text',
     },

@@ -6,8 +6,7 @@ import { ButtonLinkSize } from './button-link.types';
 
 export default {
   title: 'Components/ComponentLibrary/ButtonLink (deprecated)',
-  component: ButtonLink,
-  parameters: {
+  component: ButtonLink,  parameters: {
     docs: {
       page: README,
       description: {

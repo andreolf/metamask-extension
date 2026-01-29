@@ -1,5 +1,5 @@
 import React from 'react';
-import README from "./README.mdx";
+import README from './README.mdx';
 import { Meta, StoryFn } from '@storybook/react';
 import { useState } from '@storybook/addons';
 import { BannerBase } from './banner-base';
@@ -9,12 +9,12 @@ import { ButtonPrimary } from '../button-primary';
 
 export default {
   title: 'Components/ComponentLibrary/BannerBase',
-  component: BannerBase,
-  parameters: {
+  component: BannerBase,  parameters: {
     docs: {
       page: README,
     },
-    backgrounds: { default: 'alternative' },},
+    backgrounds: { default: 'alternative' },
+  },
   argTypes: {
     className: {
       control: 'text',

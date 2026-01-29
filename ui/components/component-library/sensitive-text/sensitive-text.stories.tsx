@@ -11,8 +11,7 @@ import {
 
 const meta: Meta<typeof SensitiveText> = {
   title: 'Components/ComponentLibrary/SensitiveText',
-  component: SensitiveText,
-  args: {
+  component: SensitiveText,  args: {
     children: 'Sensitive information',
     isHidden: false,
     length: SensitiveTextLength.Short,
