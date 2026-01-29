@@ -15,6 +15,7 @@ import README from './README.mdx';
 export default {
   title: 'Components/ComponentLibrary/BannerTip',
   component: BannerTip,
+  tags: ['autodocs'],
   parameters: {
     docs: {
       page: README,

@@ -8,7 +8,9 @@ import { AvatarFaviconSize } from './avatar-favicon.types';
 
 export default {
   title: 'Components/ComponentLibrary/AvatarFavicon (deprecated)',
-  component: AvatarFavicon,  parameters: {
+  component: AvatarFavicon,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

@@ -7,7 +7,9 @@ import { ButtonSize, ButtonVariant } from './button.types';
 
 export default {
   title: 'Components/ComponentLibrary/Button (deprecated)',
-  component: Button,  parameters: {
+  component: Button,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

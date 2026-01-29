@@ -16,7 +16,9 @@ import { TextField } from '../text-field';
 export default {
   title: 'Components/ComponentLibrary/Label',
 
-  component: Label,  argTypes: {
+  component: Label,
+  tags: ['autodocs'],
+  argTypes: {
     htmlFor: {
       control: 'text',
     },

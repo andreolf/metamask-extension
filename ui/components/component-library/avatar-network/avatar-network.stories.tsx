@@ -8,7 +8,9 @@ import { AvatarNetwork } from './avatar-network';
 
 export default {
   title: 'Components/ComponentLibrary/AvatarNetwork (deprecated)',
-  component: AvatarNetwork,  parameters: {
+  component: AvatarNetwork,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

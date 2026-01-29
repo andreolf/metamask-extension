@@ -6,7 +6,9 @@ import { IconName } from '../icon';
 
 export default {
   title: 'Components/ComponentLibrary/ButtonIcon (deprecated)',
-  component: ButtonIcon,  parameters: {
+  component: ButtonIcon,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

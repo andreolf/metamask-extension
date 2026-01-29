@@ -16,7 +16,9 @@ import { Icon, IconName, IconSize } from '../icon';
 
 export default {
   title: 'Components/ComponentLibrary/HelpText',
-  component: HelpText,  argTypes: {
+  component: HelpText,
+  tags: ['autodocs'],
+  argTypes: {
     children: {
       control: 'text',
     },

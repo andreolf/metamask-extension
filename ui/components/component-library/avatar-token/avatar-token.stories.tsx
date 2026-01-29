@@ -7,7 +7,9 @@ import { AvatarTokenSize } from './avatar-token.types';
 
 export default {
   title: 'Components/ComponentLibrary/AvatarToken (deprecated)',
-  component: AvatarToken,  parameters: {
+  component: AvatarToken,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

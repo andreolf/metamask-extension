@@ -18,7 +18,9 @@ import { Button, ButtonVariant } from '../button';
 
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/ComponentLibrary/Skeleton',
-  component: Skeleton,  argTypes: {
+  component: Skeleton,
+  tags: ['autodocs'],
+  argTypes: {
     className: {
       control: 'text',
     },

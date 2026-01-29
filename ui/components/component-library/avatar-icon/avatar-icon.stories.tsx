@@ -12,7 +12,9 @@ import { AvatarIconSize } from './avatar-icon.types';
 
 export default {
   title: 'Components/ComponentLibrary/AvatarIcon (deprecated)',
-  component: AvatarIcon,  parameters: {
+  component: AvatarIcon,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

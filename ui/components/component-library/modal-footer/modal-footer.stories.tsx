@@ -14,7 +14,9 @@ import { Checkbox } from '../checkbox';
 
 const meta: Meta<typeof ModalFooter> = {
   title: 'Components/ComponentLibrary/ModalFooter',
-  component: ModalFooter,};
+  component: ModalFooter,
+  tags: ['autodocs'],
+};
 
 export default meta;
 type Story = StoryObj<typeof ModalFooter>;

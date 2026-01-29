@@ -11,7 +11,9 @@ import { ModalBody } from './modal-body';
 
 const meta: Meta<typeof ModalBody> = {
   title: 'Components/ComponentLibrary/ModalBody',
-  component: ModalBody,  argTypes: {
+  component: ModalBody,
+  tags: ['autodocs'],
+  argTypes: {
     className: {
       control: 'text',
     },

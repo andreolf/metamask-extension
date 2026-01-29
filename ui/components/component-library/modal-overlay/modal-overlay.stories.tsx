@@ -4,7 +4,9 @@ import { ModalOverlay } from './modal-overlay';
 
 export default {
   title: 'Components/ComponentLibrary/ModalOverlay',
-  component: ModalOverlay,  argTypes: {
+  component: ModalOverlay,
+  tags: ['autodocs'],
+  argTypes: {
     className: {
       control: 'text',
     },

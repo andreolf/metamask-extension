@@ -16,7 +16,9 @@ import { Box } from '../box';
 
 export default {
   title: 'Components/ComponentLibrary/ModalContent',
-  component: ModalContent,  argTypes: {
+  component: ModalContent,
+  tags: ['autodocs'],
+  argTypes: {
     children: { control: 'text' },
     size: {
       control: 'select',

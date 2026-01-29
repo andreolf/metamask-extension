@@ -18,7 +18,9 @@ import { TextFieldSearch } from '../text-field-search';
 
 export default {
   title: 'Components/ComponentLibrary/Modal',
-  component: Modal,  argTypes: {
+  component: Modal,
+  tags: ['autodocs'],
+  argTypes: {
     isOpen: {
       control: 'boolean',
     },

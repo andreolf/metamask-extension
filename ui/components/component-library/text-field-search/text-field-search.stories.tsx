@@ -15,7 +15,9 @@ import { TextFieldSearch } from './text-field-search';
 
 const meta: Meta<typeof TextFieldSearch> = {
   title: 'Components/ComponentLibrary/TextFieldSearch',
-  component: TextFieldSearch,  argTypes: {
+  component: TextFieldSearch,
+  tags: ['autodocs'],
+  argTypes: {
     value: {
       control: 'text',
     },

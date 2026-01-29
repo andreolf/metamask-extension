@@ -17,7 +17,9 @@ import { Button, ButtonSize } from '../button';
 
 export default {
   title: 'Components/ComponentLibrary/ModalHeader',
-  component: ModalHeader,  argTypes: {
+  component: ModalHeader,
+  tags: ['autodocs'],
+  argTypes: {
     children: { control: 'text' },
     className: { control: 'text' },
     onBack: { action: 'onBack' },

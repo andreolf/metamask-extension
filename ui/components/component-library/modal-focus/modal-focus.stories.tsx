@@ -13,7 +13,9 @@ import { ModalFocus } from './modal-focus';
 
 export default {
   title: 'Components/ComponentLibrary/ModalFocus',
-  component: ModalFocus,  args: {
+  component: ModalFocus,
+  tags: ['autodocs'],
+  args: {
     children: (
       <>
         <p>Modal focus children</p>

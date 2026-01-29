@@ -25,7 +25,9 @@ const marginSizeControlOptions = [
 export default {
   title: 'Components/ComponentLibrary/ButtonSecondary (deprecated)',
 
-  component: ButtonSecondary,  parameters: {
+  component: ButtonSecondary,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

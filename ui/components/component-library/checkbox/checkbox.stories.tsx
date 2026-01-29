@@ -14,7 +14,9 @@ import { Box } from '../box';
 
 export default {
   title: 'Components/ComponentLibrary/Checkbox (deprecated)',
-  component: Checkbox,  parameters: {
+  component: Checkbox,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

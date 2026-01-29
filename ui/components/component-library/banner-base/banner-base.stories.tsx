@@ -9,7 +9,9 @@ import { ButtonPrimary } from '../button-primary';
 
 export default {
   title: 'Components/ComponentLibrary/BannerBase',
-  component: BannerBase,  parameters: {
+  component: BannerBase,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
     },

@@ -20,7 +20,9 @@ import { Icon, IconName, IconSize } from '../icon';
 
 export default {
   title: 'Components/ComponentLibrary/Popover',
-  component: Popover,  argTypes: {
+  component: Popover,
+  tags: ['autodocs'],
+  argTypes: {
     children: {
       control: 'text',
     },

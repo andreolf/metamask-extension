@@ -31,7 +31,9 @@ import { Button } from '../button';
 
 export default {
   title: 'Components/ComponentLibrary/TextField',
-  component: TextField,  argTypes: {
+  component: TextField,
+  tags: ['autodocs'],
+  argTypes: {
     autoComplete: {
       control: 'boolean',
     },

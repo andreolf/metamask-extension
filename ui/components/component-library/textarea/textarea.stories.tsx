@@ -13,7 +13,9 @@ import { Textarea } from './textarea';
 
 export default {
   title: 'Components/ComponentLibrary/Textarea',
-  component: Textarea,  argTypes: {
+  component: Textarea,
+  tags: ['autodocs'],
+  argTypes: {
     autoFocus: {
       control: 'boolean',
     },

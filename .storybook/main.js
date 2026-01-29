@@ -119,7 +119,7 @@ module.exports = {
     return config;
   },
   docs: {
-    autodocs: false,
+    autodocs: 'tag',
   },
   framework: {
     name: '@storybook/react-webpack5',

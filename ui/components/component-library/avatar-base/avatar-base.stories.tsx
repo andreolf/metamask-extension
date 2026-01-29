@@ -30,7 +30,9 @@ const marginSizeKnobOptions = [
 
 export default {
   title: 'Components/ComponentLibrary/AvatarBase (deprecated)',
-  component: AvatarBase,  parameters: {
+  component: AvatarBase,
+  tags: ['autodocs'],
+  parameters: {
     docs: {
       page: README,
       description: {

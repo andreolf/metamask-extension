@@ -17,7 +17,9 @@ import { Button, ButtonSize } from '../button';
 
 export default {
   title: 'Components/ComponentLibrary/HeaderBase',
-  component: HeaderBase,} as Meta<typeof HeaderBase>;
+  component: HeaderBase,
+  tags: ['autodocs'],
+} as Meta<typeof HeaderBase>;
 
 const Template: StoryFn<typeof HeaderBase> = (args) => <HeaderBase {...args} />;
 

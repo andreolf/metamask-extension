@@ -3,7 +3,9 @@ import { FileUploader } from './file-uploader';
 
 export default {
   title: 'Components/ComponentLibrary/FileUploader',
-  component: FileUploader,  argTypes: {
+  component: FileUploader,
+  tags: ['autodocs'],
+  argTypes: {
     label: {
       control: 'text',
     },
