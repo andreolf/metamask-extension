@@ -2,7 +2,6 @@ import {
   AssetsController,
   initMessengers,
   initDataSources,
-  type SnapProvider,
   type DataSources,
   type DataSourceMessengers,
 } from '@metamask/assets-controller';
@@ -131,55 +130,6 @@ function addCompatibilityMethods(
 }
 
 /**
- * Create a SnapProvider adapter that uses the messenger to call SnapController.
- *
- * @param initMessenger - The init messenger with access to SnapController actions.
- * @returns A SnapProvider that wraps SnapController:handleRequest.
- */
-function createSnapProvider(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initMessenger: any,
-): SnapProvider {
-  return {
-    async request<ResponseType>(args: {
-      method: string;
-      params?: unknown;
-    }): Promise<ResponseType> {
-      // Extract snap ID from the request if available
-      // The SnapDataSource passes the snapId in the method name format: "{snapId}/{handler}"
-      // or as a standard JSON-RPC request
-      const { method, params } = args;
-
-      // For direct snap requests, the method should be the JSON-RPC method name
-      // We need to determine the correct snap ID based on the chain type
-      console.log('[AssetsController] SnapProvider.request called:', { method, params });
-
-      try {
-        // The SnapDataSource will call this with the full request object
-        // We delegate to SnapController:handleRequest
-        const result = await initMessenger.call(
-          'SnapController:handleRequest',
-          {
-            // Default to a generic wallet handler
-            snapId: 'npm:@metamask/solana-wallet-snap',
-            origin: 'metamask',
-            handler: 'onRpcRequest',
-            request: {
-              method,
-              params,
-            },
-          },
-        );
-        return result as ResponseType;
-      } catch (error) {
-        console.error('[AssetsController] SnapProvider request failed:', error);
-        throw error;
-      }
-    },
-  };
-}
-
-/**
  * Initialize the AssetsController with real data sources.
  *
  * The AssetsController uses event-driven subscriptions:
@@ -244,17 +194,13 @@ export const AssetsControllerInit: ControllerInitFunction<
     throw error;
   }
 
-  // Create the SnapProvider for SnapDataSource
-  console.log('[AssetsController] Creating SnapProvider...');
-  const snapProvider = createSnapProvider(initMessenger);
-  console.log('[AssetsController] SnapProvider created');
-
   // Initialize all data sources
+  // Note: SnapDataSource now uses SnapController:getAll and SnapController:handleRequest
+  // directly via the messenger, so no SnapProvider is needed.
   console.log('[AssetsController] Calling initDataSources...');
   try {
     dataSources = initDataSources({
       messengers: dataSourceMessengers,
-      snapProvider,
       queryApiClient: apiClient,
     });
     console.log('[AssetsController] Data sources initialized:', Object.keys(dataSources));
