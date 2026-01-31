@@ -40,11 +40,11 @@ env:
   # Test configuration knobs: flip to 'true' in a branch to exercise specific paths.
   FORCE_LOCALES_ONLY: 'false'
   FORCE_SKIP_EVERYTHING: 'false'
-  FORCE_NEEDS_LINT_FALSE: 'true'
-  FORCE_NEEDS_UNIT_AND_INTEGRATION_FALSE: 'true'
-  FORCE_NEEDS_RELEASES_FALSE: 'true'
-  FORCE_NEEDS_BENCHMARKS_FALSE: 'true'
-  FORCE_NEEDS_E2E_FALSE: 'true'
+  FORCE_NEEDS_LINT_FALSE: 'false'
+  FORCE_NEEDS_UNIT_AND_INTEGRATION_FALSE: 'false'
+  FORCE_NEEDS_RELEASES_FALSE: 'false'
+  FORCE_NEEDS_BENCHMARKS_FALSE: 'false'
+  FORCE_NEEDS_E2E_FALSE: 'false'
 
 jobs:
   detect-changes:
@@ -54,7 +54,7 @@ jobs:
     outputs:
       needs-locales: ${{ steps.set-needs-locales.outputs.needs-locales || 'false' }}
       skip-everything: ${{ steps.set-skip-everything.outputs.skip-everything || 'false' }}
-      builds-from-run: ${{ '21538561037' }}
+      builds-from-run: ${{ steps.identify-builds.outputs.builds-from-run || env.RUN_ID }}
       needs-lint: ${{ steps.set-needs-lint.outputs.needs-lint || 'false' }}
       needs-unit-and-integration: ${{ steps.set-needs-unit-and-integration.outputs.needs-unit-and-integration || 'false' }}
       needs-releases: ${{ steps.set-needs-releases.outputs.needs-releases || 'false'}}
