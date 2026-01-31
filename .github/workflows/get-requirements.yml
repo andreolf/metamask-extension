@@ -39,8 +39,8 @@ env:
   EVENT_NAME: ${{ github.event_name }}
   # Test configuration knobs: flip to 'true' in a branch to exercise specific paths.
   FORCE_LOCALES_ONLY: 'false'
-  FORCE_SKIP_EVERYTHING: 'true'
-  FORCE_NEEDS_LINT_FALSE: 'false'
+  FORCE_SKIP_EVERYTHING: 'false'
+  FORCE_NEEDS_LINT_FALSE: 'true'
   FORCE_NEEDS_UNIT_AND_INTEGRATION_FALSE: 'false'
   FORCE_NEEDS_RELEASES_FALSE: 'false'
   FORCE_NEEDS_BENCHMARKS_FALSE: 'false'
