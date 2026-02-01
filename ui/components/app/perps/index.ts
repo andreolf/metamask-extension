@@ -19,6 +19,7 @@ export { StartTradeCta } from './start-trade-cta';
 export type { StartTradeCtaProps } from './start-trade-cta';
 export { PerpsEmptyState } from './perps-empty-state';
 export type { PerpsEmptyStateProps } from './perps-empty-state';
+export { PerpsTutorialModal } from './perps-tutorial-modal';
 export {
   getDisplayName,
   getPositionDirection,
