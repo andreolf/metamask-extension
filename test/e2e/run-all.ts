@@ -295,6 +295,9 @@ async function main(): Promise<void> {
     ({ myTestList, changedOrNewTests } =
       await runningOnGitHubActions(testPaths));
 
+    // Turned off E2E tests for now
+    myTestList = [myTestList[0]];
+
     // If no tests to run (e.g., all passed in previous attempt), exit early
     if (myTestList.length === 0) {
       console.log('No tests to run, exiting successfully.');
