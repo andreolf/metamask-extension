@@ -288,11 +288,17 @@ function bucketizeCount(count: number): string {
   return '50+';
 }
 
-// Expose metrics via stateHooks for E2E testing
-if (
-  (process.env.IN_TEST || process.env.METAMASK_DEBUG) &&
-  globalThis.stateHooks
-) {
-  globalThis.stateHooks.getLongTaskMetrics = getLongTaskMetrics;
-  globalThis.stateHooks.getLongTaskMetricsWithTBT = getLongTaskMetricsWithTBT;
+/**
+ * Expose Long Task metrics on stateHooks for E2E testing.
+ * Call this from ui/index.js after stateHooks is initialized.
+ */
+export function exposeLongTaskMetricsForTesting(): void {
+  if (
+    (process.env.IN_TEST || process.env.METAMASK_DEBUG) &&
+    globalThis.stateHooks
+  ) {
+    globalThis.stateHooks.getLongTaskMetrics = getLongTaskMetrics;
+    globalThis.stateHooks.getLongTaskMetricsWithTBT = getLongTaskMetricsWithTBT;
+    globalThis.stateHooks.resetLongTaskMetrics = resetLongTaskMetrics;
+  }
 }

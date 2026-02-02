@@ -7,6 +7,7 @@ import {
   setupLongTaskObserver,
   disconnectLongTaskObserver,
   reportLongTaskMetricsToSentry,
+  exposeLongTaskMetricsForTesting,
 } from './performance-observers';
 
 describe('performance-observers', () => {
@@ -223,6 +224,52 @@ describe('performance-observers', () => {
         150,
         'millisecond',
       );
+    });
+  });
+
+  describe('exposeLongTaskMetricsForTesting', () => {
+    const originalStateHooks = globalThis.stateHooks;
+    const originalInTest = process.env.IN_TEST;
+
+    afterEach(() => {
+      globalThis.stateHooks = originalStateHooks;
+      process.env.IN_TEST = originalInTest;
+    });
+
+    it('exposes metrics functions on stateHooks when IN_TEST is set', () => {
+      process.env.IN_TEST = 'true';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (globalThis as any).stateHooks = {};
+
+      exposeLongTaskMetricsForTesting();
+
+      expect(globalThis.stateHooks.getLongTaskMetrics).toBe(getLongTaskMetrics);
+      expect(globalThis.stateHooks.getLongTaskMetricsWithTBT).toBe(
+        getLongTaskMetricsWithTBT,
+      );
+      expect(globalThis.stateHooks.resetLongTaskMetrics).toBe(
+        resetLongTaskMetrics,
+      );
+    });
+
+    it('does not expose when stateHooks is not available', () => {
+      process.env.IN_TEST = 'true';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (globalThis as any).stateHooks;
+
+      // Should not throw
+      expect(() => exposeLongTaskMetricsForTesting()).not.toThrow();
+    });
+
+    it('does not expose when not in test mode', () => {
+      delete process.env.IN_TEST;
+      delete process.env.METAMASK_DEBUG;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (globalThis as any).stateHooks = {};
+
+      exposeLongTaskMetricsForTesting();
+
+      expect(globalThis.stateHooks.getLongTaskMetrics).toBeUndefined();
     });
   });
 });

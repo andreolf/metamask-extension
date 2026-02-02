@@ -47,7 +47,6 @@ import txHelper from './helpers/utils/tx-helper';
 import { setBackgroundConnection } from './store/background-connection';
 import { getStartupTraceTags } from './helpers/utils/tags';
 import { SEEDLESS_PASSWORD_OUTDATED_CHECK_INTERVAL_MS } from './constants';
-import { setupLongTaskObserver } from './helpers/utils/performance-observers';
 
 export { CriticalStartupErrorHandler } from './helpers/utils/critical-startup-error-handler';
 export {
@@ -203,9 +202,6 @@ export async function setupInitialStore(metamaskState, activeTab) {
 
 async function startApp(metamaskState, opts) {
   const { traceContext } = opts;
-
-  // Setup Long Task observer for TBT measurement (10% sample rate)
-  setupLongTaskObserver(0.1);
 
   const tags = getStartupTraceTags({ metamask: metamaskState });
 

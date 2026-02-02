@@ -1855,6 +1855,26 @@ function collectMetrics() {
       });
     });
 
+  // Long Tasks → TBT (direct Performance API for benchmarks)
+  try {
+    const longTasks = window.performance.getEntriesByType('longtask');
+    results.longTaskCount = longTasks.length;
+    results.longTaskTotalDuration = longTasks.reduce((sum, t) => sum + t.duration, 0);
+    results.longTaskMaxDuration = longTasks.length > 0 
+      ? Math.max(...longTasks.map(t => t.duration)) 
+      : 0;
+    results.tbt = longTasks.reduce(
+      (sum, t) => sum + Math.max(0, t.duration - 50), 
+      0
+    );
+  } catch (e) {
+    // longtask entry type may not be supported
+    results.longTaskCount = 0;
+    results.longTaskTotalDuration = 0;
+    results.longTaskMaxDuration = 0;
+    results.tbt = 0;
+  }
+
   return {
     ...results,
     ...window.stateHooks.getCustomTraces(),
