@@ -20,6 +20,8 @@ export const ALL_METRICS = {
   tbt: 'tbt',
   lcp: 'lcp',
   cls: 'cls',
+  inp: 'inp',
+  inpEventCount: 'inpEventCount',
 } as const;
 
 export const WITH_STATE_POWER_USER = {

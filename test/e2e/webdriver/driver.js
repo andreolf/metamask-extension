@@ -1896,6 +1896,33 @@ function collectMetrics() {
     results.cls = 0;
   }
 
+  // INP (Interaction to Next Paint) - p98 of event durations
+  // Requires buffered PerformanceObserver to access event entries
+  try {
+    const eventEntries = [];
+    const observer = new PerformanceObserver((list) => {
+      eventEntries.push(...list.getEntries());
+    });
+    observer.observe({ type: 'event', buffered: true, durationThreshold: 0 });
+    observer.disconnect();
+    
+    if (eventEntries.length > 0) {
+      // Sort by duration descending, take p98
+      const sorted = eventEntries
+        .map(e => e.duration)
+        .sort((a, b) => b - a);
+      const p98Index = Math.floor(sorted.length * 0.02);
+      results.inp = sorted[p98Index] || sorted[0];
+      results.inpEventCount = eventEntries.length;
+    } else {
+      results.inp = 0;
+      results.inpEventCount = 0;
+    }
+  } catch (e) {
+    results.inp = 0;
+    results.inpEventCount = 0;
+  }
+
   return {
     ...results,
     ...window.stateHooks.getCustomTraces(),
