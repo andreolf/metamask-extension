@@ -13,11 +13,13 @@ export const ALL_METRICS = {
   loadScripts: 'Load Scripts',
   setupStore: 'Setup Store',
   numNetworkReqs: 'numNetworkReqs',
-  // Long Task / TBT metrics (benchmark-only, via direct Performance API)
+  // Core Web Vitals (benchmark-only, via direct Performance API)
   longTaskCount: 'longTaskCount',
   longTaskTotalDuration: 'longTaskTotalDuration',
   longTaskMaxDuration: 'longTaskMaxDuration',
   tbt: 'tbt',
+  lcp: 'lcp',
+  cls: 'cls',
 } as const;
 
 export const WITH_STATE_POWER_USER = {

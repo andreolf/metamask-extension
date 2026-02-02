@@ -1855,7 +1855,9 @@ function collectMetrics() {
       });
     });
 
-  // Long Tasks → TBT (direct Performance API for benchmarks)
+  // Core Web Vitals (direct Performance API for benchmarks)
+  
+  // Long Tasks → TBT
   try {
     const longTasks = window.performance.getEntriesByType('longtask');
     results.longTaskCount = longTasks.length;
@@ -1868,11 +1870,30 @@ function collectMetrics() {
       0
     );
   } catch (e) {
-    // longtask entry type may not be supported
     results.longTaskCount = 0;
     results.longTaskTotalDuration = 0;
     results.longTaskMaxDuration = 0;
     results.tbt = 0;
+  }
+
+  // LCP (Largest Contentful Paint)
+  try {
+    const lcpEntries = window.performance.getEntriesByType('largest-contentful-paint');
+    results.lcp = lcpEntries.length > 0 
+      ? lcpEntries[lcpEntries.length - 1].startTime 
+      : 0;
+  } catch (e) {
+    results.lcp = 0;
+  }
+
+  // CLS (Cumulative Layout Shift) - simplified, no session windowing
+  try {
+    const layoutShifts = window.performance.getEntriesByType('layout-shift');
+    results.cls = layoutShifts
+      .filter(entry => !entry.hadRecentInput)
+      .reduce((sum, entry) => sum + entry.value, 0);
+  } catch (e) {
+    results.cls = 0;
   }
 
   return {
