@@ -99,7 +99,9 @@ jobs:
         name: 'Run dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36'
         run: |
           # Test mode
-          echo "locales_count=0;all_changes_count=2;non_e2e_related_files_count=0" >> "$GITHUB_OUTPUT"
+          echo "locales_count=0" >> "$GITHUB_OUTPUT"
+          echo "all_changes_count=2" >> "$GITHUB_OUTPUT"
+          echo "non_e2e_related_files_count=0" >> "$GITHUB_OUTPUT"
         # uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36
         # with:
         #   filters: .github/filter-rules.yml
