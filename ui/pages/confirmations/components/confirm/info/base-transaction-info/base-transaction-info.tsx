@@ -1,6 +1,8 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
 import React from 'react';
 
+import { useTransactionPayToken } from '../../../../hooks/pay/useTransactionPayToken';
+import { PayRowsSection } from '../../../rows/pay-rows-section';
 import { useConfirmContext } from '../../../../context/confirm';
 import { useDappSwapContext } from '../../../../context/dapp-swap';
 import { DappSwapComparisonBanner } from '../../dapp-swap-comparison-banner/dapp-swap-comparison-banner';
@@ -15,6 +17,9 @@ const BaseTransactionInfo = () => {
   const { currentConfirmation: transactionMeta } =
     useConfirmContext<TransactionMeta>();
   const { isQuotedSwapDisplayedInInfo } = useDappSwapContext();
+  const { payToken } = useTransactionPayToken();
+
+  const hasPaymentToken = Boolean(payToken);
 
   if (!transactionMeta?.txParams) {
     return null;
@@ -30,7 +35,8 @@ const BaseTransactionInfo = () => {
           <TransactionDetails />
         </>
       )}
-      <GasFeesSection />
+      {!hasPaymentToken && <GasFeesSection />}
+      <PayRowsSection />
       <AdvancedDetails />
       <EstimatedPointsSection />
     </>

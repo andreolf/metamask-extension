@@ -17,8 +17,14 @@ import {
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../hooks/useFiatFormatter';
 
+export type TotalRowProps = {
+  rowVariant?: ConfirmInfoRowSize;
+};
+
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export function TotalRow() {
+export function TotalRow({
+  rowVariant = ConfirmInfoRowSize.Default,
+}: TotalRowProps) {
   const t = useI18nContext();
   const formatFiat = useFiatFormatter();
   const isLoading = useIsTransactionPayLoading();
@@ -32,15 +38,22 @@ export function TotalRow() {
     return formatFiat(new BigNumber(totals.total.usd).toNumber());
   }, [totals, formatFiat]);
 
+  const isSmall = rowVariant === ConfirmInfoRowSize.Small;
+  const textVariant = isSmall ? TextVariant.bodyMd : TextVariant.bodyMdMedium;
+
   if (isLoading) {
-    return <ConfirmInfoRowSkeleton data-testid="total-row-skeleton" />;
+    return (
+      <Box data-testid="total-row-skeleton">
+        <ConfirmInfoRowSkeleton label={t('total')} rowVariant={rowVariant} />
+      </Box>
+    );
   }
 
   return (
     <Box data-testid="total-row">
-      <ConfirmInfoRow label={t('total')} rowVariant={ConfirmInfoRowSize.Small}>
+      <ConfirmInfoRow label={t('total')} rowVariant={rowVariant}>
         <Text
-          variant={TextVariant.bodyMd}
+          variant={textVariant}
           color={TextColor.textAlternative}
           data-testid="total-value"
         >

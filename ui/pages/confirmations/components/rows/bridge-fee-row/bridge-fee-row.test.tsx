@@ -13,16 +13,20 @@ import {
   useTransactionPayTotals,
 } from '../../../hooks/pay/useTransactionPayData';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
-import { BridgeFeeRow } from './bridge-fee-row';
+import { ConfirmInfoRowSize } from '../../../../../components/app/confirm/info/row/row';
+import { BridgeFeeRow, BridgeFeeRowProps } from './bridge-fee-row';
 
 jest.mock('../../../hooks/pay/useTransactionPayData');
 jest.mock('../../../../../hooks/useI18nContext');
 
 const mockStore = configureMockStore([]);
 
-function render() {
+function render(props: BridgeFeeRowProps = {}) {
   const state = getMockPersonalSignConfirmState();
-  return renderWithConfirmContextProvider(<BridgeFeeRow />, mockStore(state));
+  return renderWithConfirmContextProvider(
+    <BridgeFeeRow {...props} />,
+    mockStore(state),
+  );
 }
 
 describe('BridgeFeeRow', () => {
@@ -66,19 +70,51 @@ describe('BridgeFeeRow', () => {
     expect(getByText('$1.23')).toBeInTheDocument();
   });
 
-  it('renders skeletons if quotes loading', () => {
+  it('renders skeleton with label when loading (Default variant)', () => {
     useIsTransactionPayLoadingMock.mockReturnValue(true);
 
-    const { getByTestId } = render();
+    const { getByTestId, queryByTestId, getByText } = render();
+
+    expect(getByTestId('bridge-fee-row-skeleton')).toBeInTheDocument();
+    expect(queryByTestId('metamask-fee-row-skeleton')).not.toBeInTheDocument();
+    expect(getByText('Transaction fee')).toBeInTheDocument();
+  });
+
+  it('renders full skeletons without labels when loading (Small variant)', () => {
+    useIsTransactionPayLoadingMock.mockReturnValue(true);
+
+    const { getByTestId, queryByText } = render({
+      rowVariant: ConfirmInfoRowSize.Small,
+    });
 
     expect(getByTestId('bridge-fee-row-skeleton')).toBeInTheDocument();
     expect(getByTestId('metamask-fee-row-skeleton')).toBeInTheDocument();
+    expect(queryByText('Transaction fee')).not.toBeInTheDocument();
+    expect(queryByText('MetaMask fee')).not.toBeInTheDocument();
   });
 
-  it('does not render metamask fee if no quotes', () => {
+  it('does not render metamask fee with Default variant', () => {
+    const { getByTestId, queryByTestId } = render();
+
+    expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
+    expect(queryByTestId('metamask-fee-row')).not.toBeInTheDocument();
+  });
+
+  it('renders metamask fee with Small variant when quotes exist', () => {
+    const { getByTestId } = render({
+      rowVariant: ConfirmInfoRowSize.Small,
+    });
+
+    expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
+    expect(getByTestId('metamask-fee-row')).toBeInTheDocument();
+  });
+
+  it('does not render metamask fee if no quotes (Small variant)', () => {
     useTransactionPayQuotesMock.mockReturnValue([]);
 
-    const { getByTestId, queryByTestId } = render();
+    const { getByTestId, queryByTestId } = render({
+      rowVariant: ConfirmInfoRowSize.Small,
+    });
 
     expect(getByTestId('bridge-fee-row')).toBeInTheDocument();
     expect(queryByTestId('metamask-fee-row')).not.toBeInTheDocument();

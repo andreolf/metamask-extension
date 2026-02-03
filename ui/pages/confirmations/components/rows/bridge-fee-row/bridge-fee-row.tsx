@@ -19,8 +19,14 @@ import {
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../hooks/useFiatFormatter';
 
+export type BridgeFeeRowProps = {
+  rowVariant?: ConfirmInfoRowSize;
+};
+
 // eslint-disable-next-line @typescript-eslint/naming-convention
-export function BridgeFeeRow() {
+export function BridgeFeeRow({
+  rowVariant = ConfirmInfoRowSize.Default,
+}: BridgeFeeRowProps) {
   const t = useI18nContext();
   const formatFiat = useFiatFormatter();
   const isLoading = useIsTransactionPayLoading();
@@ -41,11 +47,24 @@ export function BridgeFeeRow() {
 
   const metamaskFeeUsd = useMemo(() => formatFiat(0), [formatFiat]);
 
+  const isSmall = rowVariant === ConfirmInfoRowSize.Small;
+  const textVariant = isSmall ? TextVariant.bodyMd : TextVariant.bodyMdMedium;
+
   if (isLoading) {
     return (
       <>
-        <ConfirmInfoRowSkeleton data-testid="bridge-fee-row-skeleton" />
-        <ConfirmInfoRowSkeleton data-testid="metamask-fee-row-skeleton" />
+        <ConfirmInfoRowSkeleton
+          data-testid="bridge-fee-row-skeleton"
+          label={t('transactionFee')}
+          rowVariant={rowVariant}
+        />
+        {isSmall && (
+          <ConfirmInfoRowSkeleton
+            data-testid="metamask-fee-row-skeleton"
+            label={t('metamaskFee')}
+            rowVariant={rowVariant}
+          />
+        )}
       </>
     );
   }
@@ -57,7 +76,7 @@ export function BridgeFeeRow() {
       <ConfirmInfoRow
         data-testid="bridge-fee-row"
         label={t('transactionFee')}
-        rowVariant={ConfirmInfoRowSize.Small}
+        rowVariant={rowVariant}
         tooltip={
           hasQuotes && totals
             ? renderTooltipContent(t, totals, formatFiat)
@@ -65,20 +84,20 @@ export function BridgeFeeRow() {
         }
       >
         <Text
-          variant={TextVariant.bodyMd}
+          variant={textVariant}
           color={TextColor.textAlternative}
           data-testid="transaction-fee-value"
         >
           {feeTotalUsd}
         </Text>
       </ConfirmInfoRow>
-      {hasQuotes && (
+      {hasQuotes && isSmall && (
         <ConfirmInfoRow
           data-testid="metamask-fee-row"
           label={t('metamaskFee')}
-          rowVariant={ConfirmInfoRowSize.Small}
+          rowVariant={rowVariant}
         >
-          <Text variant={TextVariant.bodyMd} color={TextColor.textAlternative}>
+          <Text variant={textVariant} color={TextColor.textAlternative}>
             {metamaskFeeUsd}
           </Text>
         </ConfirmInfoRow>

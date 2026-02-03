@@ -8,13 +8,37 @@ import { useSendTokens } from '../../../hooks/send/useSendTokens';
 import { useConfirmContext } from '../../../context/confirm';
 import { isHardwareAccount } from '../../../../multichain-accounts/account-details/account-type-utils';
 import { useFiatFormatter } from '../../../../../hooks/useFiatFormatter';
-import { PayWithRow, PayWithRowSkeleton } from './pay-with-row';
+import {
+  PayWithRow,
+  PayWithRowSkeleton,
+  PayWithRowEmpty,
+  PayWithInfoRow,
+  ConfirmInfoRowSize,
+} from './pay-with-row';
 
 jest.mock('../../../hooks/pay/useTransactionPayToken');
 jest.mock('../../../hooks/send/useSendTokens');
 jest.mock('../../../context/confirm');
 jest.mock('../../../../multichain-accounts/account-details/account-type-utils');
 jest.mock('../../../../../hooks/useFiatFormatter');
+
+jest.mock(
+  '../../../../../components/app/alert-system/contexts/alertMetricsContext',
+  () => ({
+    useAlertMetrics: () => ({
+      trackAlertMetrics: jest.fn(),
+      trackInlineAlertClicked: jest.fn(),
+    }),
+  }),
+);
+
+jest.mock('../../../../../hooks/useAlerts', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  __esModule: true,
+  default: () => ({
+    getFieldAlerts: () => [],
+  }),
+}));
 
 jest.mock('../../modals/pay-with-modal', () => ({
   PayWithModal: ({
@@ -159,7 +183,7 @@ describe('PayWithRow', () => {
     expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
   });
 
-  it('renders skeleton when no pay token selected', () => {
+  it('renders empty state when no pay token selected', () => {
     useTransactionPayTokenMock.mockReturnValue({
       payToken: undefined,
       setPayToken: jest.fn(),
@@ -169,8 +193,25 @@ describe('PayWithRow', () => {
     const store = mockStore(getMockState());
     renderWithProvider(<PayWithRow />, store);
 
-    expect(screen.getByTestId('pay-with-row-skeleton')).toBeInTheDocument();
+    expect(screen.getByTestId('pay-with-row-empty')).toBeInTheDocument();
     expect(screen.queryByTestId('pay-with-row')).not.toBeInTheDocument();
+  });
+
+  it('opens modal when empty state is clicked', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: undefined,
+      setPayToken: jest.fn(),
+      isNative: false,
+    });
+
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithRow />, store);
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pay-with-row-empty'));
+
+    expect(screen.getByTestId('pay-with-modal')).toBeInTheDocument();
   });
 
   it('does not open modal when hardware account', () => {
@@ -208,5 +249,197 @@ describe('PayWithRowSkeleton', () => {
     renderWithProvider(<PayWithRowSkeleton />, store);
 
     expect(screen.getByTestId('pay-with-row-skeleton')).toBeInTheDocument();
+  });
+});
+
+describe('PayWithRowEmpty', () => {
+  const useConfirmContextMock = jest.mocked(useConfirmContext);
+  const isHardwareAccountMock = jest.mocked(isHardwareAccount);
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: {
+        txParams: {
+          from: FROM_ADDRESS_MOCK,
+        },
+      },
+    } as never);
+
+    isHardwareAccountMock.mockReturnValue(false);
+  });
+
+  it('renders empty state with select text', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithRowEmpty />, store);
+
+    expect(screen.getByTestId('pay-with-row-empty')).toBeInTheDocument();
+    expect(screen.getByTestId('pay-with-empty-label')).toHaveTextContent(
+      'Pay with',
+    );
+    expect(screen.getByTestId('pay-with-empty-select')).toHaveTextContent(
+      'Select',
+    );
+  });
+
+  it('opens modal when clicked', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithRowEmpty />, store);
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pay-with-row-empty'));
+
+    expect(screen.getByTestId('pay-with-modal')).toBeInTheDocument();
+  });
+
+  it('does not open modal when hardware account', () => {
+    isHardwareAccountMock.mockReturnValue(true);
+
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithRowEmpty />, store);
+
+    fireEvent.click(screen.getByTestId('pay-with-row-empty'));
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+  });
+});
+
+describe('PayWithInfoRow', () => {
+  const useTransactionPayTokenMock = jest.mocked(useTransactionPayToken);
+  const useSendTokensMock = jest.mocked(useSendTokens);
+  const useConfirmContextMock = jest.mocked(useConfirmContext);
+  const isHardwareAccountMock = jest.mocked(isHardwareAccount);
+  const useFiatFormatterMock = jest.mocked(useFiatFormatter);
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+
+    useFiatFormatterMock.mockReturnValue(
+      (value: number) => `$${value.toFixed(2)}`,
+    );
+
+    useSendTokensMock.mockReturnValue([]);
+
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: {
+        address: ADDRESS_MOCK,
+        balanceHuman: '1.5',
+        balanceFiat: '$150.00',
+        balanceRaw: '1500000000000000000',
+        balanceUsd: '150',
+        chainId: CHAIN_ID_MOCK,
+        decimals: 18,
+        symbol: 'ETH',
+      },
+      setPayToken: jest.fn(),
+      isNative: true,
+    });
+
+    useConfirmContextMock.mockReturnValue({
+      currentConfirmation: {
+        txParams: {
+          from: FROM_ADDRESS_MOCK,
+        },
+      },
+    } as never);
+
+    isHardwareAccountMock.mockReturnValue(false);
+  });
+
+  it('renders selected pay token with symbol in row format', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    expect(screen.getByTestId('pay-with-info-row')).toBeInTheDocument();
+    expect(screen.getByTestId('pay-with-info-symbol')).toHaveTextContent('ETH');
+    expect(
+      screen.queryByTestId('pay-with-info-balance'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders balance when using Small variant', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(
+      <PayWithInfoRow rowVariant={ConfirmInfoRowSize.Small} />,
+      store,
+    );
+
+    expect(screen.getByTestId('pay-with-info-row')).toBeInTheDocument();
+    expect(screen.getByTestId('pay-with-info-symbol')).toHaveTextContent('ETH');
+    expect(screen.getByTestId('pay-with-info-balance')).toBeInTheDocument();
+  });
+
+  it('opens modal when clicked', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pay-with-info-symbol'));
+
+    expect(screen.getByTestId('pay-with-modal')).toBeInTheDocument();
+  });
+
+  it('renders select text when no pay token selected', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: undefined,
+      setPayToken: jest.fn(),
+      isNative: false,
+    });
+
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    expect(screen.getByTestId('pay-with-info-row')).toBeInTheDocument();
+    expect(screen.getByTestId('pay-with-info-select')).toHaveTextContent(
+      'Select',
+    );
+  });
+
+  it('opens modal when empty state is clicked', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: undefined,
+      setPayToken: jest.fn(),
+      isNative: false,
+    });
+
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pay-with-info-select'));
+
+    expect(screen.getByTestId('pay-with-modal')).toBeInTheDocument();
+  });
+
+  it('does not open modal when hardware account', () => {
+    isHardwareAccountMock.mockReturnValue(true);
+
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    fireEvent.click(screen.getByTestId('pay-with-info-row'));
+
+    expect(screen.queryByTestId('pay-with-modal')).not.toBeInTheDocument();
+  });
+
+  it('renders pill wrapper in default variant', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(<PayWithInfoRow />, store);
+
+    expect(screen.getByTestId('pay-with-info-pill')).toBeInTheDocument();
+  });
+
+  it('does not render pill wrapper in Small variant', () => {
+    const store = mockStore(getMockState());
+    renderWithProvider(
+      <PayWithInfoRow rowVariant={ConfirmInfoRowSize.Small} />,
+      store,
+    );
+
+    expect(screen.queryByTestId('pay-with-info-pill')).not.toBeInTheDocument();
   });
 });
