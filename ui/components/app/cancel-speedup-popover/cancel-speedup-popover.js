@@ -22,13 +22,13 @@ import InfoTooltip from '../../ui/info-tooltip';
 import AppLoadingSpinner from '../app-loading-spinner';
 import {
   Text,
+  Button,
   ButtonLink,
   Modal,
   ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
 } from '../../component-library';
+import { ModalContent } from '../../component-library/modal-content/deprecated';
+import { ModalHeader } from '../../component-library/modal-header/deprecated';
 
 const CancelSpeedupPopoverWrapped = () => {
   const {
@@ -103,7 +103,9 @@ const CancelSpeedupPopoverWrapped = () => {
           onClose={() => closeModal(['cancelSpeedUpTransaction'])}
           marginBottom={4}
         >
-          {editGasMode === EditGasModes.cancel ? t('cancel') : t('speedUp')}
+          {editGasMode === EditGasModes.cancel
+            ? `❌${t('cancel')}`
+            : `🚀${t('speedUp')}`}
         </ModalHeader>
 
         <AppLoadingSpinner className="cancel-speedup-popover__spinner" />
@@ -116,7 +118,9 @@ const CancelSpeedupPopoverWrapped = () => {
             paddingBottom={2}
             className="cancel-speedup-popover__description"
           >
-            {t('cancelSpeedUpLabel', [t('replace')])}
+            {t('cancelSpeedUpLabel', [
+              <strong key="cancelSpeedupReplace">{t('replace')}</strong>,
+            ])}
             <InfoTooltip
               position="top"
               contentText={
@@ -144,16 +148,14 @@ const CancelSpeedupPopoverWrapped = () => {
             alignItems={AlignItems.center}
             flexDirection={FlexDirection.Column}
             marginTop={2}
+            paddingBottom={4}
           >
             <div className="cancel-speedup-popover__gas-details">
               <GasDetailsItem />
             </div>
           </Box>
+          <Button onClick={submitTransactionChange}>{t('submit')}</Button>
         </div>
-        <ModalFooter
-          onSubmit={submitTransactionChange}
-          submitButtonProps={{ children: t('submit') }}
-        />
       </ModalContent>
     </Modal>
   );
