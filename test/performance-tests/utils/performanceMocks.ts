@@ -1858,10 +1858,10 @@ export async function mockPowerUserPrices(
       ),
   );
 
-  // Bridge getQuote endpoint
+    // Bridge getQuote endpoint (negative lookahead to not match getQuoteStream)
   endpoints.push(
     await server
-      .forGet(/getQuote/u)
+      .forGet(/getQuote(?!Stream)/u)
       .asPriority(MOCK_PRIORITIES.TEST_OVERRIDE)
       .always()
       .thenCallback(
