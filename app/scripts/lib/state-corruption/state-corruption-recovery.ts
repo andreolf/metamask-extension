@@ -2,11 +2,18 @@ import { hasProperty, isObject } from '@metamask/utils';
 import {
   METHOD_DISPLAY_STATE_CORRUPTION_ERROR,
   METHOD_REPAIR_DATABASE,
+  VaultCorruptionType,
 } from '../../../../shared/constants/state-corruption';
-import { type Backup, PersistenceManager } from '../stores/persistence-manager';
+import {
+  type Backup,
+  PersistenceError,
+  PersistenceManager,
+} from '../stores/persistence-manager';
 import { ErrorLike } from '../../../../shared/constants/errors';
 import { tryPostMessage } from '../start-up-errors/start-up-errors';
 import { RELOAD_WINDOW } from '../../../../shared/constants/start-up-errors';
+import { MetaMetricsEventName } from '../../../../shared/constants/metametrics';
+import { trackVaultCorruptionEvent } from './track-vault-corruption';
 
 type Message = Parameters<chrome.runtime.Port['postMessage']>[0];
 
@@ -103,6 +110,41 @@ function maybeGetCurrentLocale(backup: Backup | null): string | null {
 }
 
 /**
+ * Attempts to get the cause message from a PersistenceError.
+ * This provides additional context about the original error that caused
+ * the persistence failure (e.g., Firefox's "Error: An unexpected error occurred").
+ *
+ * @param error - The error to extract the cause message from.
+ * @returns The cause message if available, otherwise null.
+ */
+function maybeGetCauseMessage(error: ErrorLike): string | null {
+  if (
+    error instanceof PersistenceError &&
+    error.cause instanceof Error &&
+    error.cause.message
+  ) {
+    return error.cause.message;
+  }
+  return null;
+}
+
+/**
+ * Determines the type of vault corruption based on the error.
+ *
+ * @param error - The error that caused the vault corruption.
+ * @returns The vault corruption type.
+ */
+function getVaultCorruptionType(error: ErrorLike): VaultCorruptionType {
+  // PersistenceError carries the corruption type explicitly, set when the error
+  // was created in persistence-manager.ts.
+  if (error instanceof PersistenceError) {
+    return error.corruptionType;
+  }
+  // Fallback for non-PersistenceError errors (shouldn't happen in practice)
+  return VaultCorruptionType.Unknown;
+}
+
+/**
  * Checks if the backup object has a vault.
  *
  * @param backup - The backup object to check for a vault.
@@ -156,6 +198,9 @@ export class CorruptionHandler {
     // it is not worth claiming we have a backup if the vault doesn't actually
     // exist
     const hasBackup = Boolean(hasVault(backup));
+    // Extract cause message if available (e.g., Firefox's "Error: An unexpected error occurred")
+    // This helps users and customer support debug issues
+    const causeMessage = maybeGetCauseMessage(error);
 
     // send the `error` to the UI for this port
     const sent = tryPostMessage(port, METHOD_DISPLAY_STATE_CORRUPTION_ERROR, {
@@ -163,6 +208,7 @@ export class CorruptionHandler {
         message: error.message,
         name: error.name,
         stack: error.stack,
+        causeMessage,
       },
       currentLocale,
       hasBackup,
@@ -170,6 +216,19 @@ export class CorruptionHandler {
     if (!sent) {
       return Promise.resolve();
     }
+
+    // Determine the type of vault corruption for tracking.
+    const corruptionType = getVaultCorruptionType(error);
+
+    // Track that the restore wallet screen was viewed directly to Segment.
+    // This bypasses MetaMetricsController (not yet initialized) and uses the backup state.
+    // Note: VaultCorruptionDetected is tracked earlier in persistence-manager.ts
+    // when the PersistenceError is thrown.
+    trackVaultCorruptionEvent(
+      backup,
+      MetaMetricsEventName.VaultCorruptionRestoreWalletScreenViewed,
+      corruptionType,
+    );
 
     // if we successfully sent the error to the UI, listen for a "restore"
     // method call back to us
@@ -198,6 +257,13 @@ export class CorruptionHandler {
           // `restoreVaultListener` listeners from all UI windows
           connectedPorts.forEach((connectedPort) =>
             connectedPort.onMessage.removeListener(restoreVaultListener),
+          );
+
+          // Track that the user clicked the restore button.
+          trackVaultCorruptionEvent(
+            backup,
+            MetaMetricsEventName.VaultCorruptionRestoreWalletButtonPressed,
+            corruptionType,
           );
 
           try {

@@ -12,11 +12,13 @@ on:
 env:
   COMMANDS: |
     {
-      standardHome: 'yarn tsx test/e2e/benchmarks/benchmark.ts --out test-artifacts/benchmarks/benchmark-{0}-{1}-standardHome.json --retries 2',
-      powerUserHome: 'yarn tsx test/e2e/benchmarks/benchmark.ts --persona powerUser --browserLoads 10 --pageLoads 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-powerUserHome.json --retries 2',
-      userActions: 'yarn tsx test/e2e/benchmarks/user-actions-benchmark.ts --out test-artifacts/benchmarks/benchmark-{0}-{1}-userActions.json --retries 2',
-      performanceOnboarding: 'IS_SIDEPANEL=true yarn tsx test/e2e/benchmarks/performance-benchmark.ts --benchmarks onboardingImportWallet onboardingNewWallet --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceOnboarding.json --retries 2',
-      performanceAssets: 'yarn tsx test/e2e/benchmarks/performance-benchmark.ts --benchmarks powerUserAssetDetails powerUserSolanaAssetDetails --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceAssets.json --retries 2',
+      "standardHome": "yarn test:e2e:benchmark --preset standardHome --out test-artifacts/benchmarks/benchmark-{0}-{1}-standardHome.json --retries 2",
+      "powerUserHome": "yarn test:e2e:benchmark --preset powerUserHome --browserLoads 10 --pageLoads 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-powerUserHome.json --retries 2",
+      "userActions": "yarn test:e2e:benchmark --preset userActions --out test-artifacts/benchmarks/benchmark-{0}-{1}-userActions.json --retries 2",
+      "performanceOnboardingImport": "yarn test:e2e:benchmark --preset performanceOnboardingImport --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceOnboardingImport.json --retries 2",
+      "performanceOnboardingNew": "yarn test:e2e:benchmark --preset performanceOnboardingNew --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceOnboardingNew.json --retries 2",
+      "performanceAssets": "yarn test:e2e:benchmark --preset performanceAssets --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceAssets.json --retries 2",
+      "performanceLogin": "yarn test:e2e:benchmark --preset performanceLogin --iterations 10 --out test-artifacts/benchmarks/benchmark-{0}-{1}-performanceLogin.json --retries 2"
     }
 
 jobs:
@@ -25,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: ghcr.io/metamask/metamask-extension-e2e-image:v24.11.0
+      image: ghcr.io/metamask/metamask-extension-e2e-image:v24.13.0
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -36,14 +38,20 @@ jobs:
         browser: [chrome, firefox]
         buildType: [browserify, webpack]
         pageType: [standardHome, powerUserHome, userActions]
-        # New added benchmarks only run on Chrome + Browserify to reduce CI runtime
+        # New added performance benchmarks only run on Chrome + Browserify to reduce CI runtime
         include:
           - browser: chrome
             buildType: browserify
-            pageType: performanceOnboarding
+            pageType: performanceOnboardingImport
+          - browser: chrome
+            buildType: browserify
+            pageType: performanceOnboardingNew
           - browser: chrome
             buildType: browserify
             pageType: performanceAssets
+          - browser: chrome
+            buildType: browserify
+            pageType: performanceLogin
     name: ${{ matrix.browser }}-${{ matrix.buildType }}-${{ matrix.pageType }}
     env:
       SELENIUM_BROWSER: ${{ matrix.browser }}
@@ -97,8 +105,10 @@ jobs:
       - name: Send benchmark results to Sentry
         if: ${{ vars.SENTRY_DSN_PERFORMANCE }}
         env:
-          GITHUB_REF_NAME: ${{ github.head_ref || github.ref_name }}
+          GH_HEAD_REF: ${{ github.head_ref }}
+          GH_REF_NAME: ${{ github.ref_name }}
         run: |
+          export GITHUB_REF_NAME="${GH_HEAD_REF:-$GH_REF_NAME}"
           yarn tsx test/e2e/benchmarks/send-to-sentry.ts \
             --results test-artifacts/benchmarks/${{ env.OUTPUT_NAME }} \
             --browser ${{ matrix.browser }} \

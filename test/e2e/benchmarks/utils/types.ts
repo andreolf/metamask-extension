@@ -6,6 +6,11 @@ export type BenchmarkPersona =
 export type BenchmarkType =
   (typeof BENCHMARK_TYPE)[keyof typeof BENCHMARK_TYPE];
 
+export type TimerResult = {
+  id: string;
+  duration: number;
+};
+
 type NavigationMetric = {
   load: number;
   domContentLoaded: number;
@@ -19,7 +24,6 @@ export type Metrics = {
   'UI Startup': number;
   'Background Connect': number;
   'First Render': number;
-  'Get State': number;
   'Initial Actions': number;
   'Load Scripts': number;
   'Setup Store': number;
@@ -63,13 +67,6 @@ export type NetworkReport = {
   numNetworkReqs: number;
 };
 
-// ==================== Performance Benchmark Types ====================
-
-export type TimerResult = {
-  id: string;
-  duration: number;
-};
-
 export type BenchmarkRunResult = {
   timers: TimerResult[];
   success: boolean;
@@ -84,6 +81,9 @@ export type BenchmarkMetadata = {
 export type Benchmark = BenchmarkMetadata & {
   run: () => Promise<BenchmarkRunResult>;
 };
+
+/** Function signature for benchmark run functions */
+export type BenchmarkFunction = () => Promise<BenchmarkRunResult>;
 
 export type TimerStatistics = {
   id: string;
@@ -101,6 +101,39 @@ export type TimerStatistics = {
   dataQuality: 'good' | 'poor' | 'unreliable';
 };
 
+/**
+ * Threshold limits for a single percentile
+ */
+export type PercentileThreshold = {
+  /** Threshold (ms) that triggers a warning */
+  warn: number;
+  /** Threshold (ms) that triggers a failure */
+  fail: number;
+};
+
+/**
+ * Configuration for performance thresholds
+ * Each metric can have thresholds for P75 and/or P95 values
+ */
+export type ThresholdConfig = {
+  [metricName: string]: {
+    /** P75 thresholds - typical user experience */
+    p75?: PercentileThreshold;
+    /** P95 thresholds - worst-case guardrail */
+    p95?: PercentileThreshold;
+    /** Multiplier for CI environments (e.g., 1.5 for slower CI machines) */
+    ciMultiplier?: number;
+  };
+};
+
+export type ThresholdViolation = {
+  metricId: string;
+  percentile: 'p75' | 'p95';
+  value: number;
+  threshold: number;
+  severity: 'warn' | 'fail';
+};
+
 export type BenchmarkSummary = {
   name: string;
   iterations: number;
@@ -113,10 +146,10 @@ export type BenchmarkSummary = {
   exclusionRatePassed: boolean;
   /** Percentage of runs that were excluded (0-1) */
   exclusionRate: number;
-  /** Test title for Sentry logging */
-  testTitle: string;
-  /** User persona for Sentry logging */
-  persona: BenchmarkPersona;
+  /** List of threshold violations (if any thresholds configured) */
+  thresholdViolations?: ThresholdViolation[];
+  /** Whether all thresholds passed (no 'fail' violations) */
+  thresholdsPassed?: boolean;
 };
 
 export type PerformanceBenchmarkResults = {

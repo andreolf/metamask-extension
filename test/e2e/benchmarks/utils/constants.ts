@@ -2,7 +2,7 @@
  * Shared constants and mocks for benchmarks
  */
 
-import { MockedEndpoint, Mockttp } from 'mockttp';
+import type { ThresholdConfig } from './types';
 
 export const DEFAULT_NUM_BROWSER_LOADS = 10;
 export const DEFAULT_NUM_PAGE_LOADS = 10;
@@ -26,7 +26,6 @@ export const ALL_METRICS = {
   firstPaint: 'paint["first-paint"]',
   backgroundConnect: 'Background Connect',
   firstReactRender: 'First Render',
-  getState: 'Get State',
   initialActions: 'Initial Actions',
   loadScripts: 'Load Scripts',
   setupStore: 'Setup Store',
@@ -44,42 +43,165 @@ export const WITH_STATE_POWER_USER = {
   withUnreadNotifications: 15,
 };
 
-export function getCommonMocks(server: Mockttp): Promise<MockedEndpoint>[] {
-  return [
-    server.forPost(/^https:\/\/sentry\.io\/api/u).thenCallback(() => ({
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      },
-      json: { success: true },
-    })),
-    server.forPost(/^https:\/\/api\.segment\.io\/v1\//u).thenCallback(() => ({
-      statusCode: 200,
-    })),
-    server
-      .forGet(
-        /^https:\/\/subscription\.dev-api\.cx\.metamask\.io\/v1\/subscriptions$/u,
-      )
-      .thenCallback(() => ({
-        statusCode: 200,
-        json: { subscriptions: [], trialedProducts: [] },
-      })),
-    server
-      .forGet(
-        /^https:\/\/subscription\.dev-api\.cx\.metamask\.io\/v1\/subscriptions\/eligibility/u,
-      )
-      .thenCallback(() => ({
-        statusCode: 200,
-        json: [
-          {
-            canSubscribe: true,
-            canViewEntryModal: true,
-            minBalanceUSD: 1000,
-            product: 'shield',
-          },
-        ],
-      })),
-  ];
-}
+/**
+ * Default CI multiplier for thresholds.
+ * CI environments are typically slower than local machines.
+ */
+export const DEFAULT_CI_MULTIPLIER = 1.5;
+
+/**
+ * Onboarding import wallet thresholds.
+ */
+export const ONBOARDING_IMPORT_THRESHOLDS: ThresholdConfig = {
+  importWalletToSocialScreen: {
+    p75: { warn: 1800, fail: 2400 },
+    p95: { warn: 2800, fail: 3500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  srpButtonToSrpForm: {
+    p75: { warn: 1800, fail: 2400 },
+    p95: { warn: 2800, fail: 3500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  confirmSrpToPasswordForm: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  passwordFormToMetricsScreen: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  metricsToWalletReadyScreen: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  doneButtonToHomeScreen: {
+    p75: { warn: 13500, fail: 17500 },
+    p95: { warn: 21000, fail: 26000 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  openAccountMenuToAccountListLoaded: {
+    p75: { warn: 35000, fail: 40000 },
+    p95: { warn: 40000, fail: 50000 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Onboarding new wallet thresholds.
+ */
+export const ONBOARDING_NEW_WALLET_THRESHOLDS: ThresholdConfig = {
+  createWalletToSocialScreen: {
+    p75: { warn: 1800, fail: 2400 },
+    p95: { warn: 2800, fail: 3500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  srpButtonToPasswordForm: {
+    p75: { warn: 1800, fail: 2400 },
+    p95: { warn: 2800, fail: 3500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  createPasswordToRecoveryScreen: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  skipBackupToMetricsScreen: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  agreeButtonToOnboardingSuccess: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  doneButtonToAssetList: {
+    p75: { warn: 13500, fail: 17500 },
+    p95: { warn: 21000, fail: 26000 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Import SRP from home thresholds.
+ */
+export const IMPORT_SRP_HOME_THRESHOLDS: ThresholdConfig = {
+  loginToHomeScreen: {
+    p75: { warn: 9000, fail: 11500 },
+    p95: { warn: 14000, fail: 17500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  openAccountMenuAfterLogin: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  homeAfterImportWithNewWallet: {
+    p75: { warn: 27000, fail: 35000 },
+    p95: { warn: 42000, fail: 52000 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Swap flow thresholds.
+ */
+export const SWAP_THRESHOLDS: ThresholdConfig = {
+  openSwapPageFromHome: {
+    p75: { warn: 4500, fail: 5800 },
+    p95: { warn: 7000, fail: 8700 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  fetchAndDisplaySwapQuotes: {
+    p75: { warn: 9000, fail: 11500 },
+    p95: { warn: 14000, fail: 17500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Send transactions thresholds.
+ */
+export const SEND_TRANSACTIONS_THRESHOLDS: ThresholdConfig = {
+  openSendPageFromHome: {
+    p75: { warn: 2700, fail: 3500 },
+    p95: { warn: 4200, fail: 5200 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  selectTokenToSendFormLoaded: {
+    p75: { warn: 1800, fail: 2400 },
+    p95: { warn: 2800, fail: 3500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  reviewTransactionToConfirmationPage: {
+    p75: { warn: 4500, fail: 5800 },
+    p95: { warn: 7000, fail: 8700 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Asset details thresholds (power user).
+ */
+export const ASSET_DETAILS_THRESHOLDS: ThresholdConfig = {
+  assetClickToPriceChart: {
+    p75: { warn: 4500, fail: 5800 },
+    p95: { warn: 7000, fail: 8700 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
+
+/**
+ * Solana asset details thresholds (power user).
+ */
+export const SOLANA_ASSET_DETAILS_THRESHOLDS: ThresholdConfig = {
+  assetClickToPriceChart: {
+    p75: { warn: 4500, fail: 5800 },
+    p95: { warn: 7000, fail: 8700 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};

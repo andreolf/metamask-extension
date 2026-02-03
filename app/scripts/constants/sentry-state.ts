@@ -93,6 +93,7 @@ export const SENTRY_BACKGROUND_STATE = {
     lastUpdatedAt: true,
     shieldEndingToastLastClickedOrClosed: true,
     shieldPausedToastLastClickedOrClosed: true,
+    showStorageErrorToast: true,
     isWalletResetInProgress: false,
     pna25Acknowledged: false,
   },
@@ -128,6 +129,9 @@ export const SENTRY_BACKGROUND_STATE = {
   },
   BridgeStatusController: {
     txHistory: false,
+  },
+  ConnectivityController: {
+    connectivityStatus: true,
   },
   CronjobController: {
     events: false,
@@ -358,7 +362,6 @@ export const SENTRY_BACKGROUND_STATE = {
     [AllProperties]: false,
   },
   TokenListController: {
-    preventPollingOnNetworkRestart: true,
     tokensChainsCache: {
       [AllProperties]: false,
     },
@@ -416,7 +419,6 @@ export const SENTRY_UI_STATE = {
   history: true,
   appState: {
     customNonceValue: true,
-    isAccountMenuOpen: true,
     isNetworkMenuOpen: true,
     nextNonce: true,
     pendingTokens: false,

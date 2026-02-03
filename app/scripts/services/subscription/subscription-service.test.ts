@@ -6,6 +6,7 @@ import {
   MockAnyNamespace,
 } from '@metamask/messenger';
 import {
+  CANCEL_TYPES,
   PAYMENT_TYPES,
   PRODUCT_TYPES,
   RECURRING_INTERVALS,
@@ -71,6 +72,7 @@ const MOCK_ACTIVE_SHIELD_SUBSCRIPTION: Subscription = {
   currentPeriodStart: new Date().toISOString(),
   currentPeriodEnd: new Date(Date.now() + 30 * DAY).toISOString(),
   isEligibleForSupport: true,
+  cancelType: CANCEL_TYPES.ALLOWED_AT_PERIOD_END,
 };
 
 const getRedirectUrlSpy = jest.fn().mockReturnValue(MOCK_REDIRECT_URI);
@@ -84,6 +86,7 @@ const mockStartShieldSubscriptionWithCard = jest.fn();
 const mockGetSubscriptions = jest.fn();
 const mockGetSwapsControllerState = jest.fn();
 const mockGetNetworkControllerState = jest.fn();
+const mockGetRemoteFeatureFlagState = jest.fn();
 const mockGetAppStateControllerState = jest.fn();
 const mockGetMetaMetricsControllerState = jest.fn();
 const mockGetSubscriptionControllerState = jest.fn();
@@ -131,6 +134,10 @@ rootMessenger.registerActionHandler(
 rootMessenger.registerActionHandler(
   'NetworkController:getState',
   mockGetNetworkControllerState,
+);
+rootMessenger.registerActionHandler(
+  'RemoteFeatureFlagController:getState',
+  mockGetRemoteFeatureFlagState,
 );
 rootMessenger.registerActionHandler(
   'AppStateController:getState',
@@ -183,6 +190,7 @@ rootMessenger.delegate({
     'SmartTransactionsController:getState',
     'SwapsController:getState',
     'NetworkController:getState',
+    'RemoteFeatureFlagController:getState',
     'AppStateController:getState',
     'MetaMetricsController:trackEvent',
     'SubscriptionController:getState',
@@ -294,6 +302,7 @@ describe('SubscriptionService - startSubscriptionWithCard', () => {
       isTrialRequested: false,
       recurringInterval: RECURRING_INTERVALS.month,
       successUrl: MOCK_REDIRECT_URI,
+      cancelUrl: `${MOCK_REDIRECT_URI}?cancel=true`,
     });
 
     expect(mockGetSubscriptions).toHaveBeenCalled();
@@ -337,6 +346,7 @@ describe('SubscriptionService - startSubscriptionWithCard', () => {
       isTrialRequested: false,
       recurringInterval: RECURRING_INTERVALS.month,
       successUrl: MOCK_REDIRECT_URI,
+      cancelUrl: `${MOCK_REDIRECT_URI}?cancel=true`,
       rewardAccountId: 'eip155:0:0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc',
     });
 
@@ -367,6 +377,7 @@ describe('SubscriptionService - startSubscriptionWithCard', () => {
       isTrialRequested: false,
       recurringInterval: RECURRING_INTERVALS.month,
       successUrl: MOCK_REDIRECT_URI,
+      cancelUrl: `${MOCK_REDIRECT_URI}?cancel=true`,
       rewardSubscriptionId: undefined,
     });
 
@@ -498,6 +509,9 @@ describe('SubscriptionService - handlePostTransaction', () => {
     mockGetNetworkControllerState.mockReturnValueOnce({
       networkConfigurationsByChainId: MOCK_STATE.networkConfigurationsByChainId,
       networksMetadata: MOCK_STATE.networksMetadata,
+    });
+    mockGetRemoteFeatureFlagState.mockReturnValueOnce({
+      remoteFeatureFlags: MOCK_STATE.remoteFeatureFlags,
     });
     mockGetKeyringControllerState.mockReturnValue({
       keyrings: MOCK_STATE.keyrings,
@@ -692,6 +706,9 @@ describe('SubscriptionService - submitSubscriptionSponsorshipIntent', () => {
     mockGetNetworkControllerState.mockReturnValueOnce({
       networkConfigurationsByChainId: MOCK_STATE.networkConfigurationsByChainId,
       networksMetadata: MOCK_STATE.networksMetadata,
+    });
+    mockGetRemoteFeatureFlagState.mockReturnValueOnce({
+      remoteFeatureFlags: MOCK_STATE.remoteFeatureFlags,
     });
   });
 

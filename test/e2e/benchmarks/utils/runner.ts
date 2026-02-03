@@ -1,87 +1,75 @@
-/**
- * Benchmark runner utilities
- */
-
+import get from 'lodash/get';
+import { retry } from '../../../../development/lib/retry';
+import { ALL_METRICS, DEFAULT_NUM_BROWSER_LOADS, DEFAULT_NUM_PAGE_LOADS } from './constants';
 import {
+  calcMaxResult,
+  calcMeanResult,
+  calcMinResult,
+  calcPResult,
+  calcStdDevResult,
   calculateTimerStatistics,
   checkExclusionRate,
   MAX_EXCLUSION_RATE,
+  validateThresholds,
 } from './statistics';
 import type {
-  Benchmark,
+  BenchmarkFunction,
+  BenchmarkResults,
   BenchmarkRunResult,
   BenchmarkSummary,
+  Metrics,
+  ThresholdConfig,
+  TimerResult,
   TimerStatistics,
 } from './types';
+import { performanceTracker } from './performance-tracker';
 
 /**
  * Run a benchmark function with retries
- * Handles the case where benchmark functions return { success: false } instead of throwing
+ * Wraps the shared retry utility to handle benchmark functions that return
+ * { success: false } instead of throwing errors.
  *
- * @param runFn - The benchmark run function to execute
+ * @param benchmarkFn - The benchmark run function to execute
  * @param retries - Number of retries if the benchmark fails
  */
 async function runWithRetries(
-  runFn: () => Promise<BenchmarkRunResult>,
+  benchmarkFn: BenchmarkFunction,
   retries: number,
 ): Promise<BenchmarkRunResult> {
-  let lastResult: BenchmarkRunResult | null = null;
-  let attempts = 0;
-  const maxAttempts = retries + 1; // Initial attempt + retries
+  let lastResult: BenchmarkRunResult = {
+    timers: [],
+    success: false,
+    error: 'Unknown error',
+  };
 
-  while (attempts < maxAttempts) {
-    attempts += 1;
-    try {
-      const result = await runFn();
+  try {
+    return await retry({ retries, delay: 1000 }, async () => {
+      const result = await benchmarkFn();
       lastResult = result;
 
-      // If successful, return immediately
-      if (result.success) {
-        return result;
+      if (!result.success) {
+        throw new Error(result.error ?? 'Benchmark failed');
       }
-
-      // If failed but we have retries left, continue
-      if (attempts < maxAttempts) {
-        continue;
-      }
-    } catch (error) {
-      // Unexpected error (benchmark functions should catch their own errors)
-      lastResult = {
-        timers: [],
-        success: false,
-        error: error instanceof Error ? error.message : String(error),
-      };
-
-      // If we have retries left, continue
-      if (attempts < maxAttempts) {
-        continue;
-      }
-    }
+      return result;
+    });
+  } catch {
+    return lastResult;
   }
-
-  // Return the last result (failed after all retries)
-  return (
-    lastResult ?? {
-      timers: [],
-      success: false,
-      error: 'Unknown error',
-    }
-  );
 }
 
 export async function runBenchmarkWithIterations(
   name: string,
-  benchmark: Benchmark,
+  benchmarkFn: BenchmarkFunction,
   iterations: number,
   retries: number,
+  thresholdConfig?: ThresholdConfig,
 ): Promise<BenchmarkSummary> {
-  const { testTitle, persona, run } = benchmark;
   const allResults: BenchmarkRunResult[] = [];
   let successfulRuns = 0;
   let failedRuns = 0;
 
   for (let i = 0; i < iterations; i++) {
-    const result = await runWithRetries(run, retries);
+    const result = await runWithRetries(benchmarkFn, retries);
     allResults.push(result);
 
     if (result.success) {
@@ -107,7 +95,6 @@ export async function runBenchmarkWithIterations(
     }
   }
 
-  // Calculate statistics for each timer
   const timerStats: TimerStatistics[] = [];
   let excludedDueToQuality = 0;
 
@@ -140,6 +127,11 @@ export async function runBenchmarkWithIterations(
     MAX_EXCLUSION_RATE,
   );
 
+  // Validate thresholds if configured
+  const thresholdResult = thresholdConfig
+    ? validateThresholds(timerStats, thresholdConfig)
+    : undefined;
+
   return {
     name,
     iterations,
@@ -150,7 +142,120 @@ export async function runBenchmarkWithIterations(
     excludedDueToQuality,
     exclusionRatePassed: overallExclusionCheck.passed,
     exclusionRate: overallExclusionCheck.rate,
-    testTitle,
-    persona,
+    ...(thresholdResult && {
+      thresholdViolations: thresholdResult.violations,
+      thresholdsPassed: thresholdResult.passed,
+    }),
   };
+}
+
+export function setupPerformanceReporting(): void {
+  // Reset the tracker before each test
+  beforeEach(function () {
+    performanceTracker.reset();
+  });
+
+  // Generate performance report after each test
+  afterEach(function () {
+    if (this.currentTest) {
+      const timerCount = performanceTracker.getTimerCount();
+      if (timerCount === 0) {
+        console.log(
+          '⚠️ No timers found in performance tracker, skipping report generation',
+        );
+        return;
+      }
+
+      console.log(`📊 Found ${timerCount} timers in performance tracker`);
+      performanceTracker.generateReport(
+        this.currentTest.title,
+        this.currentTest.file || 'unknown',
+      );
+    }
+  });
+}
+
+export type MeasurePageResult = {
+  metrics: Metrics[];
+  title: string;
+  persona: string;
+};
+
+export async function runPageLoadBenchmark(
+  measurePageFn: (
+    pageName: string,
+    pageLoads: number,
+  ) => Promise<MeasurePageResult>,
+  options: {
+    browserLoads?: number;
+    pageLoads?: number;
+    retries?: number;
+  },
+): Promise<BenchmarkResults> {
+  const {
+    browserLoads = DEFAULT_NUM_BROWSER_LOADS,
+    pageLoads = DEFAULT_NUM_PAGE_LOADS,
+    retries = 0,
+  } = options;
+
+  const pageName = 'home';
+  let runResults: Metrics[] = [];
+  let testTitle = '';
+  let resultPersona = '';
+
+  for (let i = 0; i < browserLoads; i += 1) {
+    console.log('Starting browser load', i + 1, 'of', browserLoads);
+    const { metrics, title, persona } = await retry({ retries }, () =>
+      measurePageFn(pageName, pageLoads),
+    );
+    runResults = runResults.concat(metrics);
+    testTitle = title;
+    resultPersona = persona;
+  }
+
+  if (runResults.some((result) => result.navigation.length > 1)) {
+    throw new Error(`Multiple navigations not supported`);
+  } else if (
+    runResults.some((result) => result.navigation[0].type !== 'navigate')
+  ) {
+    throw new Error(
+      `Navigation type ${
+        runResults.find((result) => result.navigation[0].type !== 'navigate')
+          ?.navigation[0].type
+      } not supported`,
+    );
+  }
+
+  const result: Record<string, number[]> = {};
+  for (const [key, tracePath] of Object.entries(ALL_METRICS)) {
+    result[key] = runResults
+      .map((m) => get(m, tracePath) as number)
+      .sort((a, b) => a - b);
+  }
+
+  return {
+    testTitle,
+    persona: resultPersona,
+    mean: calcMeanResult(result),
+    min: calcMinResult(result),
+    max: calcMaxResult(result),
+    stdDev: calcStdDevResult(result),
+    p75: calcPResult(result, 75),
+    p95: calcPResult(result, 95),
+  };
+}
+
+export async function runUserActionBenchmark(
+  measureFn: () => Promise<TimerResult[]>,
+): Promise<BenchmarkRunResult> {
+  try {
+    const timers = await measureFn();
+    return { timers, success: true };
+  } catch (error) {
+    return {
+      timers: [],
+      success: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
 }
