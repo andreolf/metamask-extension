@@ -19,6 +19,11 @@ export default {
   title: 'Components/ComponentLibrary/HeaderBase',
   component: HeaderBase,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
 } as Meta<typeof HeaderBase>;
 
 const Template: StoryFn<typeof HeaderBase> = (args) => <HeaderBase {...args} />;

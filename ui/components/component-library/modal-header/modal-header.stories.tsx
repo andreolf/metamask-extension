@@ -19,6 +19,11 @@ export default {
   title: 'Components/ComponentLibrary/ModalHeader',
   component: ModalHeader,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     children: { control: 'text' },
     className: { control: 'text' },

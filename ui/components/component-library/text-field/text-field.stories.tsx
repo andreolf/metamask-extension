@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { StoryFn, Meta } from '@storybook/react';
 import { useArgs } from '@storybook/client-api';
+import README from './README.mdx';
 
 import {
   Display,
@@ -33,6 +34,11 @@ export default {
   title: 'Components/ComponentLibrary/TextField',
   component: TextField,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     autoComplete: {
       control: 'boolean',

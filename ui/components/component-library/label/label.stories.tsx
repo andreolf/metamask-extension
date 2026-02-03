@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ComponentMeta, ComponentStory } from '@storybook/react';
+import README from './README.mdx';
 import {
   Display,
   FlexDirection,
@@ -18,6 +19,11 @@ export default {
 
   component: Label,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     htmlFor: {
       control: 'text',

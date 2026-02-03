@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StoryFn, Meta } from '@storybook/react';
+import README from './README.mdx';
 import { Text } from '../text';
 import {
   AlignItems,
@@ -22,6 +23,11 @@ export default {
   title: 'Components/ComponentLibrary/Popover',
   component: Popover,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     children: {
       control: 'text',

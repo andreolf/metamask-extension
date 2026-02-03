@@ -15,6 +15,11 @@ export default {
   title: 'Components/ComponentLibrary/ModalFocus',
   component: ModalFocus,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   args: {
     children: (
       <>

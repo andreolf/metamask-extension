@@ -20,6 +20,11 @@ export default {
   title: 'Components/ComponentLibrary/PickerNetwork',
   component: PickerNetwork,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     label: {
       control: 'text',

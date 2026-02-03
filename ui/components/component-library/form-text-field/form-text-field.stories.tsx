@@ -1,6 +1,7 @@
 import { StoryFn, Meta } from '@storybook/react';
 import React, { useState, useEffect } from 'react';
 import { useArgs } from '@storybook/client-api';
+import README from './README.mdx';
 
 import {
   Display,
@@ -27,6 +28,11 @@ export default {
   title: 'Components/ComponentLibrary/FormTextField',
   component: FormTextField,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   args: {
     placeholder: 'Form text field',
     label: 'Label',

@@ -18,6 +18,11 @@ export default {
   title: 'Components/ComponentLibrary/HelpText',
   component: HelpText,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     children: {
       control: 'text',

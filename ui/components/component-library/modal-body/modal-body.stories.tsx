@@ -13,6 +13,11 @@ const meta: Meta<typeof ModalBody> = {
   title: 'Components/ComponentLibrary/ModalBody',
   component: ModalBody,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     className: {
       control: 'text',

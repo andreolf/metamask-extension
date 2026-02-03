@@ -12,6 +12,11 @@ export default {
   title: 'Components/ComponentLibrary/TagUrl',
   component: TagUrl,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     label: {
       control: 'text',

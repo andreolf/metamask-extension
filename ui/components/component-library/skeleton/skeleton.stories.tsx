@@ -20,6 +20,11 @@ const meta: Meta<typeof Skeleton> = {
   title: 'Components/ComponentLibrary/Skeleton',
   component: Skeleton,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     className: {
       control: 'text',

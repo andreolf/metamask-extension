@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StoryFn, Meta } from '@storybook/react';
+import README from './README.mdx';
 import { BlockSize, Display } from '../../../helpers/constants/design-system';
 
 import { Text } from '../text';
@@ -20,6 +21,11 @@ export default {
   title: 'Components/ComponentLibrary/Modal',
   component: Modal,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     isOpen: {
       control: 'boolean',

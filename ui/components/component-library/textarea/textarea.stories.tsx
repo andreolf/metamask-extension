@@ -15,6 +15,11 @@ export default {
   title: 'Components/ComponentLibrary/Textarea',
   component: Textarea,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     autoFocus: {
       control: 'boolean',

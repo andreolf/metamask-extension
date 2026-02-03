@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Meta } from '@storybook/react';
 import { useArgs } from '@storybook/client-api';
+import README from './README.mdx';
 
 import {
   Display,
@@ -36,6 +37,11 @@ export default {
   title: 'Components/ComponentLibrary/Input',
   component: Input,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     autoComplete: {
       control: 'boolean',

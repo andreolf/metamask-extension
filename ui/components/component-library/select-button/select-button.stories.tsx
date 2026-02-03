@@ -23,6 +23,11 @@ export default {
   title: 'Components/ComponentLibrary/SelectButton',
   component: SelectButton,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {},
   args: {
     startAccessory: <AvatarBase size={AvatarBaseSize.Sm} />,

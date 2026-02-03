@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StoryFn, Meta } from '@storybook/react';
+import README from './README.mdx';
 import { Display, FlexWrap } from '../../../helpers/constants/design-system';
 
 import { Text } from '../text';
@@ -18,6 +19,11 @@ export default {
   title: 'Components/ComponentLibrary/ModalContent',
   component: ModalContent,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     children: { control: 'text' },
     size: {

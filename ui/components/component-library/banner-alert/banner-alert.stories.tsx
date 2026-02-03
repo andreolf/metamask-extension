@@ -18,6 +18,11 @@ export default {
   title: 'Components/ComponentLibrary/BannerAlert',
   component: BannerAlert,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      page: README,
+    },
+  },
   argTypes: {
     severity: {
       control: 'select',
