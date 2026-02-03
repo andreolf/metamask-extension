@@ -32,11 +32,31 @@ export type BenchmarkResults = {
   p95: StatisticalResult;
 };
 
-/** User action result with testTitle, persona and numeric timing metrics. */
+/**
+ * Core Web Vitals metrics from the web-vitals library.
+ * INP requires actual user interactions to measure meaningful data.
+ */
+export type WebVitalsMetrics = {
+  /** Interaction to Next Paint in milliseconds */
+  inp: number | null;
+  /** Largest Contentful Paint in milliseconds */
+  lcp: number | null;
+  /** Cumulative Layout Shift (unitless score) */
+  cls: number | null;
+  /** Rating for INP metric */
+  inpRating: 'good' | 'needs-improvement' | 'poor' | null;
+  /** Rating for LCP metric */
+  lcpRating: 'good' | 'needs-improvement' | 'poor' | null;
+  /** Rating for CLS metric */
+  clsRating: 'good' | 'needs-improvement' | 'poor' | null;
+};
+
+/** User action result with testTitle, persona, timing metrics, and Core Web Vitals. */
 export type UserActionResult = {
   testTitle: string;
   persona?: string;
-  [key: string]: string | number | undefined;
+  webVitals?: WebVitalsMetrics;
+  [key: string]: string | number | WebVitalsMetrics | undefined;
 };
 
 export type BenchmarkArguments = {

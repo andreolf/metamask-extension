@@ -22,6 +22,48 @@ import {
 import { createInternalTransaction } from '../page-objects/flows/transaction';
 import { Driver } from '../webdriver/driver';
 
+/**
+ * Core Web Vitals metrics from the web-vitals library.
+ * INP (Interaction to Next Paint) requires actual user interactions to measure.
+ */
+type WebVitalsMetrics = {
+  inp: number | null;
+  lcp: number | null;
+  cls: number | null;
+  inpRating: 'good' | 'needs-improvement' | 'poor' | null;
+  lcpRating: 'good' | 'needs-improvement' | 'poor' | null;
+  clsRating: 'good' | 'needs-improvement' | 'poor' | null;
+};
+
+/**
+ * Collect Core Web Vitals from stateHooks.
+ * Must be called after user interactions for INP to have meaningful data.
+ */
+async function collectWebVitals(driver: Driver): Promise<WebVitalsMetrics> {
+  return await driver.executeScript(() => {
+    const stateHooks = (
+      window as Window & {
+        stateHooks?: {
+          getWebVitalsMetrics?: () => WebVitalsMetrics;
+        };
+      }
+    ).stateHooks;
+
+    if (stateHooks?.getWebVitalsMetrics) {
+      return stateHooks.getWebVitalsMetrics();
+    }
+
+    return {
+      inp: null,
+      lcp: null,
+      cls: null,
+      inpRating: null,
+      lcpRating: null,
+      clsRating: null,
+    };
+  });
+}
+
 async function mockTokensEthereum(mockServer: Mockttp) {
   return await mockServer.forPost(/getTokens\/search/u).thenCallback(() => {
     return {
@@ -47,8 +89,17 @@ async function loadNewAccount(): Promise<{
   duration: number;
   testTitle: string;
   persona: string;
+  webVitals: WebVitalsMetrics;
 }> {
   let loadingTimes: number = 0;
+  let webVitals: WebVitalsMetrics = {
+    inp: null,
+    lcp: null,
+    cls: null,
+    inpRating: null,
+    lcpRating: null,
+    clsRating: null,
+  };
   const testTitle = 'benchmark-userActions-loadNewAccount';
 
   await withFixtures(
@@ -73,17 +124,34 @@ async function loadNewAccount(): Promise<{
       const timestampAfterAction = new Date();
       loadingTimes =
         timestampAfterAction.getTime() - timestampBeforeAction.getTime();
+
+      // Collect Core Web Vitals after user interactions
+      webVitals = await collectWebVitals(driver);
     },
   );
-  return { duration: loadingTimes, testTitle, persona: USER_ACTIONS_PERSONA };
+  return {
+    duration: loadingTimes,
+    testTitle,
+    persona: USER_ACTIONS_PERSONA,
+    webVitals,
+  };
 }
 
 async function confirmTx(): Promise<{
   duration: number;
   testTitle: string;
   persona: string;
+  webVitals: WebVitalsMetrics;
 }> {
   let loadingTimes: number = 0;
+  let webVitals: WebVitalsMetrics = {
+    inp: null,
+    lcp: null,
+    cls: null,
+    inpRating: null,
+    lcpRating: null,
+    clsRating: null,
+  };
   const testTitle = 'benchmark-userActions-confirmTx';
 
   await withFixtures(
@@ -119,9 +187,17 @@ async function confirmTx(): Promise<{
       const timestampAfterAction = new Date();
       loadingTimes =
         timestampAfterAction.getTime() - timestampBeforeAction.getTime();
+
+      // Collect Core Web Vitals after user interactions
+      webVitals = await collectWebVitals(driver);
     },
   );
-  return { duration: loadingTimes, testTitle, persona: USER_ACTIONS_PERSONA };
+  return {
+    duration: loadingTimes,
+    testTitle,
+    persona: USER_ACTIONS_PERSONA,
+    webVitals,
+  };
 }
 
 async function bridgeUserActions(): Promise<{
@@ -130,10 +206,19 @@ async function bridgeUserActions(): Promise<{
   searchToken: number;
   testTitle: string;
   persona: string;
+  webVitals: WebVitalsMetrics;
 }> {
   let loadPage: number = 0;
   let loadAssetPicker: number = 0;
   let searchToken: number = 0;
+  let webVitals: WebVitalsMetrics = {
+    inp: null,
+    lcp: null,
+    cls: null,
+    inpRating: null,
+    lcpRating: null,
+    clsRating: null,
+  };
   const testTitle = 'benchmark-userActions-bridgeUserActions';
 
   const fixtureBuilder = new FixtureBuilder()
@@ -184,6 +269,9 @@ async function bridgeUserActions(): Promise<{
       searchToken =
         timestampAferTokenSearch.getTime() -
         timestampBeforeTokenSearch.getTime();
+
+      // Collect Core Web Vitals after user interactions
+      webVitals = await collectWebVitals(driver);
     },
   );
   return {
@@ -192,6 +280,7 @@ async function bridgeUserActions(): Promise<{
     searchToken,
     testTitle,
     persona: USER_ACTIONS_PERSONA,
+    webVitals,
   };
 }
 
@@ -208,7 +297,10 @@ async function main(): Promise<void> {
       }),
   );
 
-  const results: Record<string, Record<string, string | number>> = {};
+  const results: Record<
+    string,
+    Record<string, string | number | WebVitalsMetrics | null>
+  > = {};
 
   results.loadNewAccount = await loadNewAccount();
   results.confirmTx = await confirmTx();
