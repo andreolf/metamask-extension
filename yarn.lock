@@ -14624,7 +14624,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/theming@npm:7.6.21, @storybook/theming@npm:^7.6.21":
+"@storybook/theming@npm:7.6.21":
   version: 7.6.21
   resolution: "@storybook/theming@npm:7.6.21"
   dependencies:
@@ -33773,7 +33773,6 @@ __metadata:
     "@storybook/react-webpack5": "npm:^7.6.21"
     "@storybook/storybook-deployer": "npm:^2.8.16"
     "@storybook/test-runner": "npm:^0.14.1"
-    "@storybook/theming": "npm:^7.6.21"
     "@swc/core": "npm:^1.13.2"
     "@swc/helpers": "npm:^0.5.17"
     "@tanstack/react-virtual": "npm:^3.10.8"

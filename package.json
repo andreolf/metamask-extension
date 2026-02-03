@@ -556,7 +556,6 @@
     "@storybook/react-webpack5": "^7.6.21",
     "@storybook/storybook-deployer": "^2.8.16",
     "@storybook/test-runner": "^0.14.1",
-    "@storybook/theming": "^7.6.21",
     "@swc/helpers": "^0.5.17",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
